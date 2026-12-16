@@ -307,6 +307,123 @@ body[data-fill="solid"] .wave span { background: var(--lp-bg); }
   50% { transform: scaleY(1); }
 }
 
+/* ---------- link with text to copy (2 steps: copy, then go) ---------- */
+.link-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: 1.1rem;
+  border-radius: var(--lp-radius);
+  color: var(--lp-card-text);
+  background: rgba(var(--lp-text-rgb), 0.04);
+  border: 1px solid rgba(var(--lp-accent-rgb), 0.3);
+}
+body[data-fill="solid"] .link-group { background: var(--lp-accent); border-color: var(--lp-accent); }
+body[data-fill="soft"] .link-group { background: rgba(var(--lp-accent-rgb), 0.14); border-color: rgba(var(--lp-accent-rgb), 0.28); }
+
+.link-group-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.link-group-head .link-icon { margin-top: 0.15rem; }
+
+.link-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.step-label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lp-muted);
+}
+body[data-fill="solid"] .step-label { color: var(--lp-bg); opacity: 0.7; }
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+}
+
+.copy-text {
+  padding: 0.8rem 0.95rem;
+  border-radius: calc(var(--lp-radius) * 0.7);
+  background: rgba(var(--lp-text-rgb), 0.06);
+  border: 1px dashed rgba(var(--lp-accent-rgb), 0.45);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: all;
+  -webkit-user-select: all;
+}
+body[data-fill="solid"] .copy-text { background: rgba(0, 0, 0, 0.1); border-color: rgba(0, 0, 0, 0.35); }
+
+.step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 1rem;
+  border-radius: var(--lp-radius);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  /* default: outlined (secondary) */
+  color: var(--lp-card-text);
+  background: transparent;
+  border: 1px solid var(--lp-accent);
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.step-btn svg { width: 20px; height: 20px; flex-shrink: 0; }
+.step-btn:focus-visible { outline: 2px solid var(--lp-accent); outline-offset: 3px; }
+
+/* the filled button is always the "next" action:
+   copy first → after copying, the go button takes over */
+.copy-btn,
+.link-group[data-copied="true"] .go-btn {
+  color: var(--lp-badge-text, var(--lp-bg));
+  background: var(--lp-accent);
+}
+.link-group[data-copied="true"] .copy-btn {
+  color: var(--lp-card-text);
+  background: transparent;
+}
+body[data-fill="solid"] .step-btn { border-color: var(--lp-bg); color: var(--lp-bg); }
+body[data-fill="solid"] .copy-btn,
+body[data-fill="solid"] .link-group[data-copied="true"] .go-btn { background: var(--lp-bg); color: var(--lp-accent); }
+body[data-fill="solid"] .link-group[data-copied="true"] .copy-btn { background: transparent; color: var(--lp-bg); }
+
+.step-btn:hover { filter: brightness(1.08); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .step-btn:hover { transform: translateY(-2px); }
+  .link-group[data-copied="true"] .go-btn { animation: nudge 0.6s var(--ease) 1; }
+}
+@keyframes nudge {
+  0% { transform: scale(0.98); }
+  60% { transform: scale(1.02); }
+  100% { transform: scale(1); }
+}
+
 /* ---------- embeds ---------- */
 .link-embed { width: 100%; }
 .link-embed-label {

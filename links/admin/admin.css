@@ -164,6 +164,7 @@ a, button, input, select, textarea {
 }
 .field-wide { grid-column: 1 / -1; }
 .field-grid input[type="text"],
+.field-grid input[type="url"],
 .field-grid input[type="file"],
 .field-grid select,
 .field-grid textarea {
@@ -341,4 +342,11 @@ a, button, input, select, textarea {
 
 @media (max-width: 640px) {
   .panel { padding: 1.25rem 1rem 4rem; }
+}
+
+.field-hint {
+  font-weight: 400;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  color: var(--stone);
 }
