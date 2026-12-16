@@ -122,7 +122,155 @@
     document.title = (profile.name || 'the humans.') + ' — links';
   }
 
+  var CHECK_ICON = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+  var COPY_ICON = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>';
+
+  function smallIcon(body) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+  }
+
+  function copyToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    });
+  }
+
+  function defaultCtaLabel(item) {
+    return item.icon === 'instagram' ? 'Ir a Instagram' : 'Abrir enlace';
+  }
+
+  /* link with a text to copy: two separate steps — 1) copy, 2) go to the URL.
+     The filled button is always the "next" action: copy first, then go. */
+  function buildCopyGroup(item) {
+    var li = document.createElement('li');
+    li.className = 'link-group reveal';
+
+    var head = document.createElement('div');
+    head.className = 'link-group-head';
+
+    var icon = document.createElement('span');
+    icon.className = 'link-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.innerHTML = iconSvg(item.icon);
+
+    var text = document.createElement('div');
+    text.className = 'link-text';
+    var title = document.createElement('h3');
+    title.className = 'link-title';
+    title.textContent = item.title || '';
+    text.appendChild(title);
+    if (item.subtitle) {
+      var sub = document.createElement('span');
+      sub.className = 'link-subtitle';
+      sub.textContent = item.subtitle;
+      text.appendChild(sub);
+    }
+    head.appendChild(icon);
+    head.appendChild(text);
+    li.appendChild(head);
+
+    /* step 1 — copy */
+    var step1 = document.createElement('div');
+    step1.className = 'link-step';
+    var label1 = document.createElement('p');
+    label1.className = 'step-label';
+    label1.innerHTML = '<span class="step-num" aria-hidden="true">1</span>Copia el mensaje';
+    var textId = 'copy-text-' + (item.id || Math.random().toString(36).slice(2));
+    var box = document.createElement('p');
+    box.className = 'copy-text';
+    box.id = textId;
+    box.textContent = item.copyText;
+    var copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'step-btn copy-btn';
+    copyBtn.setAttribute('aria-describedby', textId);
+    var copyLabel = document.createElement('span');
+    copyLabel.className = 'btn-label';
+    copyLabel.textContent = 'Copiar mensaje';
+    copyBtn.innerHTML = smallIcon(COPY_ICON);
+    copyBtn.appendChild(copyLabel);
+    var live = document.createElement('span');
+    live.className = 'new-tab-note';
+    live.setAttribute('role', 'status');
+    step1.appendChild(label1);
+    step1.appendChild(box);
+    step1.appendChild(copyBtn);
+    step1.appendChild(live);
+    li.appendChild(step1);
+
+    /* step 2 — go */
+    var step2 = document.createElement('div');
+    step2.className = 'link-step';
+    var label2 = document.createElement('p');
+    label2.className = 'step-label';
+    label2.innerHTML = '<span class="step-num" aria-hidden="true">2</span>Pégalo en el chat';
+    var go = document.createElement('a');
+    go.className = 'step-btn go-btn';
+    go.href = item.url || '#';
+    if (isExternal(item.url)) {
+      go.target = '_blank';
+      go.rel = 'noopener noreferrer';
+    }
+    var goLabel = document.createElement('span');
+    goLabel.className = 'btn-label';
+    goLabel.textContent = item.ctaLabel || defaultCtaLabel(item);
+    go.appendChild(goLabel);
+    go.insertAdjacentHTML('beforeend', smallIcon(ICONS.link));
+    if (go.target === '_blank') {
+      var note = document.createElement('span');
+      note.className = 'new-tab-note';
+      note.textContent = ' (se abre en una pestaña nueva)';
+      go.appendChild(note);
+    }
+    step2.appendChild(label2);
+    step2.appendChild(go);
+    li.appendChild(step2);
+
+    var resetTimer = null;
+    function setCopied(ok) {
+      clearTimeout(resetTimer);
+      li.dataset.copied = ok ? 'true' : 'false';
+      copyLabel.textContent = ok ? '¡Copiado!' : 'No se pudo copiar';
+      copyBtn.firstChild.outerHTML = smallIcon(ok ? CHECK_ICON : COPY_ICON);
+      live.textContent = ok ? 'Mensaje copiado. Ahora ábrelo en el chat y pégalo.' : 'No se pudo copiar. Selecciona el texto y cópialo a mano.';
+      if (!ok) {
+        var range = document.createRange();
+        range.selectNodeContents(box);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      resetTimer = setTimeout(function () {
+        copyLabel.textContent = ok ? 'Copiar de nuevo' : 'Copiar mensaje';
+        copyBtn.firstChild.outerHTML = smallIcon(COPY_ICON);
+        live.textContent = '';
+        if (!ok) li.dataset.copied = 'false';
+      }, 2600);
+    }
+
+    copyBtn.addEventListener('click', function () {
+      copyToClipboard(item.copyText).then(function () { setCopied(true); }, function () { setCopied(false); });
+    });
+
+    return li;
+  }
+
   function buildLinkCard(item) {
+    if (item.copyText) return buildCopyGroup(item);
+
     var a = document.createElement('a');
     a.className = 'link-card reveal';
     a.href = item.url || '#';

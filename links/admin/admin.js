@@ -300,6 +300,27 @@
     return wrap;
   }
 
+  function textAreaField(label, value, onChange, hint) {
+    var wrap = document.createElement('label');
+    wrap.className = 'field-wide';
+    var span = document.createElement('span');
+    span.textContent = label;
+    var ta = document.createElement('textarea');
+    ta.rows = 3;
+    ta.maxLength = 500;
+    ta.value = value || '';
+    ta.addEventListener('input', function () { onChange(ta.value); });
+    wrap.appendChild(span);
+    wrap.appendChild(ta);
+    if (hint) {
+      var small = document.createElement('small');
+      small.className = 'field-hint';
+      small.textContent = hint;
+      wrap.appendChild(small);
+    }
+    return wrap;
+  }
+
   function selectField(label, options, value, onChange) {
     var wrap = document.createElement('label');
     var span = document.createElement('span');
@@ -346,6 +367,13 @@
         grid.appendChild(textField('URL', item.url, function (v) { item.url = v; }, false, true));
         var iconOpts = Object.keys(ICON_LABELS).map(function (k) { return [k, ICON_LABELS[k]]; });
         grid.appendChild(selectField('Icono', iconOpts, item.icon || 'link', function (v) { item.icon = v; }));
+        grid.appendChild(textAreaField(
+          'Texto para copiar (opcional)',
+          item.copyText,
+          function (v) { item.copyText = v; },
+          'Si lo rellenas, el bloque muestra el texto con un botón «Copiar mensaje» (paso 1) y, aparte, un botón para ir a la URL (paso 2). Déjalo vacío para un enlace normal.'
+        ));
+        grid.appendChild(textField('Texto del botón de ir (opcional)', item.ctaLabel, function (v) { item.ctaLabel = v; }, true));
       }
 
       li.appendChild(grid);
@@ -411,6 +439,10 @@
 
   /* ---------- collect + publish ---------- */
   function collectConfig() {
+    config.links.forEach(function (l) {
+      if (l.copyText != null && !l.copyText.trim()) delete l.copyText;
+      if (l.ctaLabel != null && !l.ctaLabel.trim()) delete l.ctaLabel;
+    });
     return {
       updatedAt: new Date().toISOString(),
       profile: config.profile,
