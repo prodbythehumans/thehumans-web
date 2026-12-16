@@ -11,12 +11,10 @@
       "id": "link-mxqee50o",
       "type": "link",
       "title": "🎁 Regala nuestros servicios",
-      "subtitle": "Regala nuestros servicios a quien tú quieras! Copia este mensaje y péganoslo en Instagram.",
-      "url": "https://ig.me/m/prodbythehumans",
-      "icon": "instagram",
-      "visible": true,
-      "copyText": "Hola! Vengo por el vídeo para regalar tus servicios. Quiero un descuento jugoso, dime más 🎁😎",
-      "ctaLabel": "Ir"
+      "subtitle": "Regala nuestros servicios a quien tú quieras! Déjanos tus datos y te escribimos con el descuento.",
+      "url": "/oferta/",
+      "icon": "link",
+      "visible": true
     },
     {
       "id": "presskit",
@@ -42,5 +40,41 @@
     "buttonFill": "outline",
     "buttonRadius": 10,
     "motion": "full"
+  },
+  "form": {
+    "title": "🎁 Regala nuestros servicios",
+    "subtitle": "Déjanos tus datos y te escribimos con tu descuento.",
+    "buttonText": "Quiero mi descuento",
+    "successTitle": "¡Recibido! 🎉",
+    "successText": "Te escribimos muy pronto.",
+    "fields": [
+      {
+        "id": "nombre",
+        "type": "text",
+        "label": "¿Cómo te llamas?",
+        "placeholder": "Tu nombre",
+        "required": true,
+        "visible": true,
+        "options": []
+      },
+      {
+        "id": "contacto",
+        "type": "text",
+        "label": "Tu Instagram o WhatsApp",
+        "placeholder": "@tuusuario o 600 000 000",
+        "required": true,
+        "visible": true,
+        "options": []
+      },
+      {
+        "id": "mensaje",
+        "type": "textarea",
+        "label": "¿Para quién es el regalo?",
+        "placeholder": "Cuéntanos un poco",
+        "required": false,
+        "visible": true,
+        "options": []
+      }
+    ]
   }
 }

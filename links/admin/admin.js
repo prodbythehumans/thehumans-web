@@ -104,6 +104,8 @@
       config.design = config.design || {};
       config.design.background = config.design.background || {};
       config.links = config.links || [];
+      config.form = config.form || {};
+      config.form.fields = config.form.fields || [];
       renderAll();
     });
   }
@@ -113,6 +115,7 @@
     renderDesignForm();
     renderLinkEditor();
     renderContrastReport();
+    renderFormEditor();
   }
 
   if (sessionStorage.getItem('th-admin') === '1') openPanel();
@@ -428,6 +431,116 @@
     });
   }
 
+  /* ---------- form editor (/oferta/) ---------- */
+  var FIELD_TYPES = [
+    ['text', 'Texto corto'], ['textarea', 'Texto largo'], ['email', 'Email'],
+    ['tel', 'Teléfono'], ['number', 'Número'], ['select', 'Desplegable'], ['checkbox', 'Casilla (sí/no)']
+  ];
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-form-key]'), function (el) {
+    el.addEventListener('input', function () { config.form[el.dataset.formKey] = el.value; });
+  });
+
+  function renderFormEditor() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-form-key]'), function (el) {
+      el.value = config.form[el.dataset.formKey] || '';
+    });
+
+    var list = document.getElementById('field-editor-list');
+    var fields = config.form.fields;
+    list.innerHTML = '';
+
+    fields.forEach(function (f, idx) {
+      var li = document.createElement('li');
+      li.className = 'link-editor-item';
+
+      var grid = document.createElement('div');
+      grid.className = 'field-grid';
+      grid.appendChild(textField('Pregunta', f.label, function (v) { f.label = v; }, true));
+      grid.appendChild(selectField('Tipo', FIELD_TYPES, f.type || 'text', function (v) {
+        f.type = v;
+        renderFormEditor();
+      }));
+      if (f.type !== 'checkbox') {
+        grid.appendChild(textField('Texto de ejemplo (opcional)', f.placeholder, function (v) { f.placeholder = v; }));
+      }
+      if (f.type === 'select') {
+        var wrap = document.createElement('label');
+        wrap.className = 'field-wide';
+        wrap.appendChild(document.createTextNode('Opciones (una por línea)'));
+        var ta = document.createElement('textarea');
+        ta.rows = 4;
+        ta.value = (f.options || []).join('\n');
+        ta.addEventListener('input', function () {
+          f.options = ta.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+        });
+        wrap.appendChild(ta);
+        grid.appendChild(wrap);
+      }
+      li.appendChild(grid);
+
+      var toolbar = document.createElement('div');
+      toolbar.className = 'item-toolbar';
+      var btns = document.createElement('div');
+      btns.className = 'order-btns';
+      [[-1, '↑', 'Mover arriba'], [1, '↓', 'Mover abajo']].forEach(function (d) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'icon-btn';
+        b.textContent = d[1];
+        b.setAttribute('aria-label', d[2] + ': ' + (f.label || 'campo'));
+        b.disabled = !fields[idx + d[0]];
+        b.addEventListener('click', function () {
+          fields[idx] = fields[idx + d[0]];
+          fields[idx + d[0]] = f;
+          renderFormEditor();
+        });
+        btns.appendChild(b);
+      });
+      toolbar.appendChild(btns);
+
+      [['required', 'Obligatorio', !!f.required], ['visible', 'Visible', f.visible !== false]].forEach(function (t) {
+        var lab = document.createElement('label');
+        lab.className = 'visible-toggle';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = t[2];
+        cb.addEventListener('change', function () { f[t[0]] = cb.checked; });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(t[1]));
+        toolbar.appendChild(lab);
+      });
+
+      var del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'icon-btn delete-btn';
+      del.textContent = '✕';
+      del.setAttribute('aria-label', 'Eliminar: ' + (f.label || 'campo'));
+      del.addEventListener('click', function () {
+        fields.splice(idx, 1);
+        renderFormEditor();
+      });
+      toolbar.appendChild(del);
+      li.appendChild(toolbar);
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById('add-field').addEventListener('click', function () {
+    config.form.fields.push({
+      id: 'campo-' + Date.now().toString(36),
+      type: 'text', label: '', placeholder: '', required: false, visible: true, options: []
+    });
+    renderFormEditor();
+    var items = document.querySelectorAll('#field-editor-list .link-editor-item');
+    items[items.length - 1].querySelector('input').focus();
+  });
+
+  document.getElementById('preview-form').addEventListener('click', function () {
+    try { sessionStorage.setItem('th-links-draft', JSON.stringify(collectConfig())); } catch (e) { /* ignore */ }
+    window.open('/oferta/?preview=1', '_blank');
+  });
+
   /* ---------- preview ---------- */
   function refreshPreview() {
     try { sessionStorage.setItem('th-links-draft', JSON.stringify(collectConfig())); } catch (e) { /* ignore quota errors */ }
@@ -447,6 +560,7 @@
       updatedAt: new Date().toISOString(),
       profile: config.profile,
       links: config.links,
+      form: config.form,
       design: config.design
     };
   }

@@ -39,6 +39,7 @@
       <div role="tablist" aria-label="Secciones del editor" class="tab-list">
         <button role="tab" type="button" id="tab-content" aria-selected="true" aria-controls="panel-content" class="tab-btn active">Perfil y enlaces</button>
         <button role="tab" type="button" id="tab-design" aria-selected="false" aria-controls="panel-design" tabindex="-1" class="tab-btn">Diseño</button>
+        <button role="tab" type="button" id="tab-form" aria-selected="false" aria-controls="panel-form" tabindex="-1" class="tab-btn">Formulario</button>
         <button role="tab" type="button" id="tab-preview" aria-selected="false" aria-controls="panel-preview" tabindex="-1" class="tab-btn">Vista previa</button>
       </div>
 
@@ -78,6 +79,46 @@
           </div>
           <p class="hint">Usa las flechas para reordenar. Desmarca «visible» para ocultar un enlace sin borrarlo.</p>
           <ul class="link-editor-list" id="link-editor-list"></ul>
+        </section>
+      </div>
+
+      <!-- ---------- formulario (/oferta/) ---------- -->
+      <div role="tabpanel" id="panel-form" aria-labelledby="tab-form" class="tab-panel" hidden>
+        <section class="block">
+          <div class="block-head-row">
+            <h2>Textos</h2>
+            <a href="/oferta/" class="view-link" target="_blank" rel="noopener">Ver formulario →</a>
+          </div>
+          <p class="hint">Página: thehumans.es/oferta. Usa los colores de la pestaña «Diseño».</p>
+          <div class="field-grid">
+            <label class="field-wide">Título
+              <input type="text" data-form-key="title" maxlength="100">
+            </label>
+            <label class="field-wide">Subtítulo
+              <textarea data-form-key="subtitle" maxlength="300" rows="2"></textarea>
+            </label>
+            <label class="field-wide">Texto del botón
+              <input type="text" data-form-key="buttonText" maxlength="60">
+            </label>
+            <label>Título al enviar
+              <input type="text" data-form-key="successTitle" maxlength="100">
+            </label>
+            <label>Texto al enviar
+              <input type="text" data-form-key="successText" maxlength="300">
+            </label>
+          </div>
+        </section>
+
+        <section class="block">
+          <div class="block-head-row">
+            <h2>Campos</h2>
+            <button type="button" class="btn-secondary" id="add-field">+ Campo</button>
+          </div>
+          <p class="hint">Cada campo llega en el email de aviso y es una columna en tu Google Sheet. Si le cambias el nombre, se crea una columna nueva.</p>
+          <ul class="link-editor-list" id="field-editor-list"></ul>
+          <div class="block-head-row" style="margin-top:1.2rem">
+            <button type="button" class="btn-secondary" id="preview-form">Previsualizar sin publicar</button>
+          </div>
         </section>
       </div>
 

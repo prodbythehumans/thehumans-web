@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#191919">
+  <meta name="robots" content="noindex">
+  <title>the humans. — oferta</title>
+  <link rel="icon" href="/public/favicon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16.png">
+  <link rel="apple-touch-icon" href="/public/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="form.css">
+</head>
+<body>
+  <main id="main" hidden>
+    <header>
+      <h1 id="title"></h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+
+    <form id="form" novalidate>
+      <div id="fields"></div>
+      <div class="hp" aria-hidden="true">
+        <label>No rellenar<input type="text" id="hp" tabindex="-1" autocomplete="off"></label>
+      </div>
+      <button type="submit" id="submit"></button>
+      <p class="error" id="error" role="alert" hidden></p>
+    </form>
+
+    <div class="success" id="success" role="status" tabindex="-1" hidden>
+      <h2 id="success-title"></h2>
+      <p id="success-text"></p>
+    </div>
+
+    <footer>the humans<span class="gold">.</span></footer>
+  </main>
+
+  <script src="form.js" defer></script>
+</body>
+</html>
