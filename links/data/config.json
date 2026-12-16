@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-07-28T20:29:02.459Z",
+  "updatedAt": "2026-12-16T17:23:52.444Z",
   "profile": {
     "avatarUrl": "",
     "name": "the humans.",
@@ -7,6 +7,15 @@
     "badge": ""
   },
   "links": [
+    {
+      "id": "link-mxqee50o",
+      "type": "link",
+      "title": "🎁 Regala nuestros servicios",
+      "subtitle": "Regala nuestros servicios a quien tú quieras! Copia este mensaje y péganoslo en Instagram.",
+      "url": "https://ig.me/m/prodbythehumans",
+      "icon": "instagram",
+      "visible": true
+    },
     {
       "id": "presskit",
       "type": "link",
